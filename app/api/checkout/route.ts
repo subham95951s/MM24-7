@@ -76,7 +76,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const order = createOrder({
+  const order = await createOrder({
     tier: input.tier,
     amount,
     currency: input.currency,
@@ -96,7 +96,7 @@ export async function POST(req: Request) {
       email: input.email,
     });
 
-    transition(
+    await transition(
       order.id,
       intent.automated ? "awaiting_payment" : "awaiting_confirmation",
       {},
@@ -115,7 +115,7 @@ export async function POST(req: Request) {
       { status: 201 },
     );
   } catch (err) {
-    transition(order.id, "failed", {}, `Provider error: ${String(err)}`);
+    await transition(order.id, "failed", {}, `Provider error: ${String(err)}`);
     return NextResponse.json(
       { error: "Could not start checkout. Try again, or email me." },
       { status: 502 },

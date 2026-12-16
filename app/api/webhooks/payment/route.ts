@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ received: true, applied: false });
   }
 
-  const order = getOrder(verified.orderId);
+  const order = await getOrder(verified.orderId);
   if (!order) {
     return NextResponse.json({ received: true, applied: false, reason: "unknown order" });
   }
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
   }
 
   if (verified.event === "payment.succeeded") {
-    const res = transition(
+    const res = await transition(
       verified.orderId,
       "paid",
       { reference: verified.reference },
@@ -66,7 +66,7 @@ export async function POST(req: Request) {
   }
 
   if (verified.event === "payment.failed") {
-    const res = transition(
+    const res = await transition(
       verified.orderId,
       "failed",
       {},

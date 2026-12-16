@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const order = getOrder(parsed.data.orderId);
+  const order = await getOrder(parsed.data.orderId);
   if (!order) {
     return NextResponse.json({ error: "Order not found" }, { status: 404 });
   }
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Order is not awaiting payment" }, { status: 409 });
   }
 
-  const result = transition(
+  const result = await transition(
     order.id,
     "awaiting_confirmation",
     { claimedUtr: parsed.data.utr.toUpperCase() },
